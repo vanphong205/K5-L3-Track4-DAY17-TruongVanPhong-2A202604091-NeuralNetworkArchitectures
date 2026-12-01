@@ -19,7 +19,15 @@ def conv2d(x, w, b, padding=1):
       3. reshape về (B, C_out, H_out, W_out), với H_out = H + 2*padding - k + 1
     """
     # TODO-2 (conv2d): write your code here (see README).
-    raise NotImplementedError("TODO-2 (conv2d)")
+    B, _, H, W = x.shape
+    C_out, _, kh, kw = w.shape
+    cols = F.unfold(x, (kh, kw), padding=padding)
+    out = w.reshape(C_out, -1) @ cols
+    if b is not None:
+        out = out + b[:, None]
+    H_out = H + 2 * padding - kh + 1
+    W_out = W + 2 * padding - kw + 1
+    return out.reshape(B, C_out, H_out, W_out)
 
 
 class MyConv2d(nn.Module):
